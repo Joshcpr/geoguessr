@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GeoGuessr Clone</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+body { margin: 0; font-family: Arial; text-align: center; background: #f0f0f0; }
+h1 { margin: 10px; }
+#map { width: 80%; height: 400px; margin: 20px auto; border: 2px solid #333; }
+button { padding: 10px 20px; margin: 10px; cursor: pointer; font-size: 16px; }
+#score { font-size: 20px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>🗺️ GeoGuessr Clone</h1>
+<div id="map"></div>
+<button onclick="checkLocation()">Guess Here!</button>
+<div id="score"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Random locations (lat, lng)
+const locations = [
+    {name:"Eiffel Tower", lat:48.8584, lng:2.2945},
+    {name:"Statue of Liberty", lat:40.6892, lng:-74.0445},
+    {name:"Sydney Opera House", lat:-33.8568, lng:151.2153},
+    {name:"Great Wall of China", lat:40.4319, lng:116.5704}
+];
+
+let score = 0;
+let currentIndex = 0;
+
+let map = L.map('map').setView([20,0], 2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom: 19
+}).addTo(map);
+
+let marker = null;
+
+map.on('click', function(e){
+    if(marker) map.removeLayer(marker);
+    marker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map);
+});
+
+function checkLocation(){
+    if(!marker) { alert("Click on the map to guess!"); return; }
+    let target = locations[currentIndex];
+    let distance = getDistance(marker.getLatLng().lat, marker.getLatLng().lng, target.lat, target.lng);
+    alert("Distance to "+target.name+": "+Math.round(distance)+" km");
+    score += Math.max(0, Math.floor(1000 - distance));
+    document.getElementById("score").textContent = "Score: "+score;
+    currentIndex++;
+    if(currentIndex >= locations.length){
+        alert("Game Over! Final score: "+score);
+        currentIndex = 0;
+        score = 0;
+        document.getElementById("score").textContent = "";
+    }
+}
+
+function getDistance(lat1, lon1, lat2, lon2){
+    // Haversine formula
+    const R = 6371;
+    const dLat = (lat2-lat1)*Math.PI/180;
+    const dLon = (lon2-lon1)*Math.PI/180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+    const c = 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R*c;
+}
+</script>
+
+</body>
+</html>
